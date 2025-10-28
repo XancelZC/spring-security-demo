@@ -1,0 +1,1 @@
+Implement a project using SpringBoot 3.2.0 . With a GET method HelloWorld API that requires SpringSecurity authentication, which returns a string saying "Hello World". And a username-password login API (could use username test and password 123456).
