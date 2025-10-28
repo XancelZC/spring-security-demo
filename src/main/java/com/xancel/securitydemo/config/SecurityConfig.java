@@ -1,6 +1,8 @@
 package com.xancel.securitydemo.config;
 
 import com.xancel.securitydemo.model.LoginRequest;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -8,6 +10,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.*;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -59,15 +63,25 @@ public class SecurityConfig {
         }
 
         @PostMapping("/login")
-        public String login(@RequestBody LoginRequest request) {
+        public String login(@RequestBody LoginRequest request, HttpServletRequest httpRequest) {
             Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
+                    new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
             );
+
             if (authentication.isAuthenticated()) {
+                SecurityContext context = SecurityContextHolder.createEmptyContext();
+                context.setAuthentication(authentication);
+                SecurityContextHolder.setContext(context);
+
+                // 将上下文保存到 session
+                HttpSession session = httpRequest.getSession(true);
+                session.setAttribute("SPRING_SECURITY_CONTEXT", context);
+
                 return "Login successful";
             } else {
                 return "Login failed";
             }
         }
+
     }
 }
